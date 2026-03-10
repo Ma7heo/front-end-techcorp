@@ -2,25 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { TrendingUp, Wrench, Building2, Users } from 'lucide-react';
 import KpiCard from '../components/KpiCard';
+import RecentTools from '../components/RecentTools';
 
 export default function Dashboard() {
-  // On appelle les 3 API en même temps !
   const { data, isLoading, isError } = useQuery({
     queryKey: ['dashboard-kpis'],
     queryFn: async () => {
-      // Promise.all permet de lancer les requêtes en parallèle. 
-      // Le rendu ne se fera que quand les 3 seront terminées.
       const [analyticsRes, activeToolsRes, departmentsRes] = await Promise.all([
         axios.get('https://tt-jsonserver-01.alt-tools.tech/analytics'),
         axios.get('https://tt-jsonserver-01.alt-tools.tech/tools?status=active'),
         axios.get('https://tt-jsonserver-01.alt-tools.tech/departments')
       ]);
 
-      // On retourne un objet bien propre avec toutes nos données compilées
       return {
         analytics: analyticsRes.data,
-        activeToolsCount: activeToolsRes.data.length, // On compte le nombre d'outils actifs
-        departmentsCount: departmentsRes.data.length  // On compte le nombre de départements
+        activeToolsCount: activeToolsRes.data.length, 
+        departmentsCount: departmentsRes.data.length  
       };
     }
   });
@@ -78,6 +75,7 @@ export default function Dashboard() {
       </div>
 
       {/* Le tableau */}
+      <RecentTools />
     </div>
   );
 }

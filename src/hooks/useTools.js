@@ -13,3 +13,19 @@ export const useRecentTools = (page, sortConfig) => {
     }
   });
 };
+
+export const useAllTools = (filters = {}) => {
+  return useQuery({
+    queryKey: ['all-tools', filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      
+      if (filters.search) params.append('name_like', filters.search);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.department) params.append('owner_department', filters.department);
+
+      const response = await axios.get(`${API_BASE_URL}/tools?${params.toString()}`);
+      return response.data;
+    }
+  });
+};

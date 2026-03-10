@@ -12,3 +12,9 @@ export const formatPercentage = (value) => {
   if (!value) return '0%';
   return `${value.toString().replace('.0', '')}%`;
 };
+
+export const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+};

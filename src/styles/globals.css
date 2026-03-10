@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* On ajoute juste une couleur de fond globale pour le mode clair (gris très léger) */
+body {
+  @apply bg-gray-50 text-slate-900;
+}

@@ -23,9 +23,31 @@ export const useAllTools = (filters = {}) => {
       if (filters.search) params.append('name_like', filters.search);
       if (filters.status) params.append('status', filters.status);
       if (filters.department) params.append('owner_department', filters.department);
+      if (filters.category) params.append('category', filters.category);
+      
+      if (filters.minCost) params.append('monthly_cost_gte', filters.minCost);
+      if (filters.maxCost) params.append('monthly_cost_lte', filters.maxCost);
 
       const response = await axios.get(`${API_BASE_URL}/tools?${params.toString()}`);
       return response.data;
+    }
+  });
+};
+
+export const useFilterOptions = () => {
+  return useQuery({
+    queryKey: ['filter-options'],
+    queryFn: async () => {
+      const [deptRes, toolsRes] = await Promise.all([
+        axios.get(`${API_BASE_URL}/departments`),
+        axios.get(`${API_BASE_URL}/tools`)
+      ]);
+
+      const departments = deptRes.data.map(d => d.name);
+
+      const categories = [...new Set(toolsRes.data.map(t => t.category).filter(Boolean))];
+
+      return { departments, categories };
     }
   });
 };

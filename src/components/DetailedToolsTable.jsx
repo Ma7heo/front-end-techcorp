@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MoreVertical, ArrowUpDown, Eye, Edit2, Trash2 } from 'lucide-react';
+import { MoreVertical, Eye, Edit2, Trash2, ExternalLink } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import TableSkeleton from './TableSkeleton';
@@ -16,14 +16,14 @@ export default function DetailedToolsTable({ tools, isLoading }) {
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-      <div className="overflow-x-auto min-h-[500px]">
+      <div className="overflow-x-auto min-h-[400px]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50/50">
-              <th className="px-6 py-4 w-12">
-                <input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-              </th>
-              <th className="px-6 py-3 text-sm font-medium text-gray-500">Tool Details</th>
+              <th className="px-6 py-4 w-12"><input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" /></th>
+              <th className="px-6 py-3 text-sm font-medium text-gray-500">Tool</th>
+              <th className="px-6 py-3 text-sm font-medium text-gray-500">Category</th>
+              <th className="px-6 py-3 text-sm font-medium text-gray-500">Vendor & Link</th>
               <th className="px-6 py-3 text-sm font-medium text-gray-500">Department</th>
               <th className="px-6 py-3 text-sm font-medium text-gray-500">Users</th>
               <th className="px-6 py-3 text-sm font-medium text-gray-500">Monthly Cost</th>
@@ -35,57 +35,63 @@ export default function DetailedToolsTable({ tools, isLoading }) {
           <tbody className="divide-y divide-gray-100 relative">
             {tools.map((tool) => (
               <tr key={tool.id} className="hover:bg-gray-50 transition-colors duration-150 group">
-                <td className="px-6 py-4">
-                  <input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-                </td>
+                <td className="px-6 py-4"><input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" /></td>
                 
-                <td className="px-6 py-4 max-w-[300px]">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-200 mt-1">
+                {/* Tool (Icon + Name) */}
+                <td className="px-6 py-4 max-w-[200px]">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-200">
                       {tool.icon_url ? (
                         <img src={tool.icon_url} alt={tool.name} className="w-full h-full object-contain p-1" onError={(e) => { e.target.style.display = 'none'; }} />
                       ) : (
                         <span className="text-indigo-600 font-bold text-sm">{tool.name?.charAt(0) || '?'}</span>
                       )}
                     </div>
-                    <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 truncate" title={tool.name}>{tool.name}</span>
-                        <span className="text-[10px] font-medium px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-200">{tool.category}</span>
-                      </div>
-                      <span className="text-xs text-gray-500 truncate mt-0.5" title={tool.description}>{tool.description || 'No description available'}</span>
-                    </div>
+                    <span className="font-bold text-slate-900 truncate" title={tool.name}>{tool.name}</span>
                   </div>
                 </td>
-                
-                <td className="px-6 py-4 text-sm text-gray-600">{tool.owner_department || 'N/A'}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{tool.active_users_count || 0}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{formatCurrency(tool.monthly_cost)}</td>
-                <td className="px-6 py-4">
-                  <StatusBadge status={tool.status || 'unknown'} />
+
+                {/* Category */}
+                <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                  {tool.category || 'N/A'}
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-500">{formatDate(tool.updated_at)}</td>
+
+                {/* Vendor & Website */}
+                <td className="px-6 py-4">
+                  <div className="text-sm font-medium text-slate-900">{tool.vendor || 'Unknown'}</div>
+                  {tool.website_url && (
+                    <a href={tool.website_url} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1 mt-0.5 transition-colors">
+                      Website <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </td>
                 
+                {/* Department */}
+                <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">{tool.owner_department || 'N/A'}</td>
+                
+                {/* Users */}
+                <td className="px-6 py-4 text-sm text-gray-600">{tool.active_users_count || 0}</td>
+                
+                {/* Monthly Cost */}
+                <td className="px-6 py-4 text-sm font-medium text-slate-900">{formatCurrency(tool.monthly_cost)}</td>
+                
+                {/* Status */}
+                <td className="px-6 py-4"><StatusBadge status={tool.status || 'unknown'} /></td>
+                
+                {/* Last Update (updated_at) */}
+                <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{formatDate(tool.updated_at)}</td>
+                
+                {/* Actions */}
                 <td className="px-6 py-4 text-right relative">
-                  <button 
-                    onClick={() => toggleDropdown(tool.id)}
-                    className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-md transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-                  >
+                  <button onClick={() => toggleDropdown(tool.id)} className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-md transition-all opacity-0 group-hover:opacity-100 focus:opacity-100">
                     <MoreVertical className="w-5 h-5" />
                   </button>
-
                   {openDropdownId === tool.id && (
                     <div className="absolute right-8 top-10 w-36 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 flex flex-col">
-                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left">
-                        <Eye className="w-4 h-4" /> View Details
-                      </button>
-                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left">
-                        <Edit2 className="w-4 h-4" /> Edit Tool
-                      </button>
+                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Eye className="w-4 h-4" /> View Details</button>
+                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Edit2 className="w-4 h-4" /> Edit Tool</button>
                       <div className="h-px bg-gray-100 my-1"></div>
-                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left">
-                        <Trash2 className="w-4 h-4" /> Disable
-                      </button>
+                      <button className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left"><Trash2 className="w-4 h-4" /> Disable</button>
                     </div>
                   )}
                 </td>

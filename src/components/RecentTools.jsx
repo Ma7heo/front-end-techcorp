@@ -88,9 +88,21 @@ export default function RecentTools() {
               <tr key={tool.id} className="hover:bg-gray-50 transition-colors duration-150">
                 <td className="px-6 py-4 max-w-[200px] sm:max-w-[250px]">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0">
-                      {tool.name?.charAt(0) || '?'}
+                    <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-100">
+                      {tool.icon_url ? (
+                        <img 
+                          src={tool.icon_url} 
+                          alt={tool.name} 
+                          className="w-full h-full object-contain p-1"
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      ) : (
+                        <span className="text-indigo-600 font-bold text-xs">
+                          {tool.name?.charAt(0) || '?'}
+                        </span>
+                      )}
                     </div>
+                    
                     <span 
                       className="font-medium text-slate-900 truncate"
                       title={tool.name}

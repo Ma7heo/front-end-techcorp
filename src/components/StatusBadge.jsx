@@ -2,9 +2,9 @@ import clsx from 'clsx';
 
 export default function StatusBadge({ status }) {
   const styles = {
-    active: "bg-emerald-100 text-emerald-700",
-    expiring: "bg-orange-100 text-orange-700",
-    unused: "bg-rose-100 text-rose-700"
+    active: "bg-gradient-to-r from-emerald-400 to-emerald-500 text-white shadow-sm",
+    expiring: "bg-gradient-to-r from-orange-400 to-orange-500 text-white shadow-sm",
+    unused: "bg-gradient-to-r from-rose-400 to-rose-500 text-white shadow-sm"
   };
 
   const currentStyle = styles[status?.toLowerCase()] || "bg-gray-100 text-gray-700";

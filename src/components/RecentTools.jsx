@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { MoreVertical, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Edit2, Trash2 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { useRecentTools } from '../hooks/useTools';
-import { formatCurrency } from '../utils/formatters';
+import TableSkeleton from './TableSkeleton';
+import ErrorState from './ErrorState';
 
 export default function RecentTools() {
   const [page, setPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: 'updated_at', order: 'desc' });
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { data: tools, isLoading, isError } = useRecentTools(page, sortConfig);
+  const { data: tools, isLoading, isError, refetch } = useRecentTools(page, sortConfig);
 
   const handleSort = (key) => {
     setSortConfig((current) => ({
@@ -22,9 +23,13 @@ export default function RecentTools() {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
 
-  if (isLoading) return <div className="p-6 text-gray-500 bg-white rounded-xl border mt-8">Chargement du tableau...</div>;
-  if (isError) return <div className="p-6 text-red-500 bg-white rounded-xl border mt-8">Erreur de chargement.</div>;
-
+  if (isLoading) return <TableSkeleton />;
+  if (isError) return (
+    <ErrorState 
+      message="Impossible de charger la liste des outils." 
+      onRetry={refetch} 
+    />
+  );
   return (
     <div className="bg-white rounded-xl border border-gray-200 mt-8 overflow-hidden shadow-sm">
       <div className="px-6 py-5 border-b border-gray-200">

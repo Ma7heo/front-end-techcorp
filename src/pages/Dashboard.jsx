@@ -4,8 +4,11 @@ import RecentTools from '../components/RecentTools';
 import { useDashboardStats } from '../hooks/useDashboardStats';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
 
+import KpiSkeleton from '../components/KpiSkeleton';
+import ErrorState from '../components/ErrorState';
+
 export default function Dashboard() {
-  const { data, isLoading, isError } = useDashboardStats();
+  const { data, isLoading, isError, refetch } = useDashboardStats();
 
   if (isLoading) return <div className="p-4 text-gray-500">Chargement des métriques...</div>;
   if (isError) return <div className="p-4 text-red-500">Erreur lors du chargement des données.</div>;
@@ -16,6 +19,24 @@ export default function Dashboard() {
         <p className="text-gray-500 text-sm">Monitor and manage your organization's software tools and expenses</p>
       </div>
 
+      {/* GESTION DE L'ERREUR */}
+      {isError && (
+        <ErrorState 
+          message="Impossible de récupérer les métriques du tableau de bord. Veuillez vérifier votre connexion au serveur." 
+          onRetry={refetch} 
+        />
+      )}
+
+      {/* GESTION DU CHARGEMENT (Skeletons) */}
+      {isLoading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((index) => (
+            <KpiSkeleton key={index} />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && !isError && data && (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <KpiCard 
           title="Monthly Budget"
@@ -58,6 +79,7 @@ export default function Dashboard() {
           pillClass="bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-sm"
         />
       </div>
+    )}
 
       {/* Le tableau */}
       <RecentTools />

@@ -1,0 +1,1 @@
+export const API_BASE_URL = 'https://tt-jsonserver-01.alt-tools.tech';

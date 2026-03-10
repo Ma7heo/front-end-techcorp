@@ -1,31 +1,15 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { 
-  MoreVertical, 
-  ArrowUpDown, 
-  ChevronLeft, 
-  ChevronRight,
-  Eye,
-  Edit2,
-  Trash2
-} from 'lucide-react';
+import { MoreVertical, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Edit2, Trash2 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
+import { useRecentTools } from '../hooks/useTools';
+import { formatCurrency } from '../utils/formatters';
 
 export default function RecentTools() {
   const [page, setPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: 'updated_at', order: 'desc' });
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { data: tools, isLoading, isError } = useQuery({
-    queryKey: ['tools', page, sortConfig],
-    queryFn: async () => {
-      const response = await axios.get(
-        `https://tt-jsonserver-01.alt-tools.tech/tools?_page=${page}&_limit=10&_sort=${sortConfig.key}&_order=${sortConfig.order}`
-      );
-      return response.data;
-    }
-  });
+  const { data: tools, isLoading, isError } = useRecentTools(page, sortConfig);
 
   const handleSort = (key) => {
     setSortConfig((current) => ({

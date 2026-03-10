@@ -1,30 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import { TrendingUp, Wrench, Building2, Users } from 'lucide-react';
 import KpiCard from '../components/KpiCard';
 import RecentTools from '../components/RecentTools';
+import { useDashboardStats } from '../hooks/useDashboardStats';
+import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
 
 export default function Dashboard() {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['dashboard-kpis'],
-    queryFn: async () => {
-      const [analyticsRes, activeToolsRes, departmentsRes] = await Promise.all([
-        axios.get('https://tt-jsonserver-01.alt-tools.tech/analytics'),
-        axios.get('https://tt-jsonserver-01.alt-tools.tech/tools?status=active'),
-        axios.get('https://tt-jsonserver-01.alt-tools.tech/departments')
-      ]);
-
-      return {
-        analytics: analyticsRes.data,
-        activeToolsCount: activeToolsRes.data.length, 
-        departmentsCount: departmentsRes.data.length  
-      };
-    }
-  });
+  const { data, isLoading, isError } = useDashboardStats();
 
   if (isLoading) return <div className="p-4 text-gray-500">Chargement des métriques...</div>;
   if (isError) return <div className="p-4 text-red-500">Erreur lors du chargement des données.</div>;
-
   return (
     <div className="space-y-6">
       <div>
@@ -33,15 +17,14 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* 1. Monthly Budget (Vert) */}
         <KpiCard 
           title="Monthly Budget"
-          value={`€${data.analytics.budget_overview.current_month_total.toLocaleString()}`}
-          subValue={`/€${(data.analytics.budget_overview.monthly_limit / 1000)}k`}
-          trend={`${data.analytics.budget_overview.trend_percentage.replace('.0', '')}%`}
+          value={formatCurrency(data.analytics.budget_overview.current_month_total)}
+          subValue={`/${formatCompactCurrency(data.analytics.budget_overview.monthly_limit)}`}
+          trend={formatPercentage(data.analytics.budget_overview.trend_percentage)}
           icon={TrendingUp}
           iconClass="bg-gradient-to-br from-emerald-400 to-emerald-600"
-          pillClass="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-sm"
+          pillClass="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white shadow-sm"
           progress={parseFloat(data.analytics.budget_overview.budget_utilization)}
         />
         

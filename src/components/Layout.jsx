@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { Search, Bell, Settings, Moon, Hexagon, Menu, X, User, LogOut } from 'lucide-react';
+import { Search, Bell, Settings, Moon, Zap, Menu, X, User, LogOut } from 'lucide-react';
 
 export default function Layout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -33,7 +33,7 @@ export default function Layout() {
           {/* Logo */}
           <div className="flex items-center gap-2">
             <div className="bg-indigo-600 p-1.5 rounded-lg">
-              <Hexagon className="w-6 h-6 text-white" />
+              <Zap className="w-6 h-6 text-white" />
             </div>
             <span className="text-xl font-bold text-slate-900 hidden sm:block">TechCorp</span>
           </div>

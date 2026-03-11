@@ -9,6 +9,9 @@ import TopToolsChart from '../components/TopToolsChart';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
 import ToolUsageRanking from '../components/ToolUsageRanking';
 import UserAdoptionTable from '../components/UserAdoptionTable';
+import DepartmentActivityChart from '../components/DepartmentActivityChart';
+import GrowthTrendsChart from '../components/GrowthTrendsChart';
+
 
 export default function Analytics() {
   const { data, isLoading, isError, refetch } = useAnalyticsData();
@@ -87,8 +90,13 @@ export default function Analytics() {
                 colorClass="bg-amber-500"
                 isLeast={true}
               />
-              
             </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-6">
+              <DepartmentActivityChart data={data.usage?.departmentActivity || []} />
+              <GrowthTrendsChart data={data.usage?.growthTrends || []} />
+            </div>
+
           </section>
 
         </>

@@ -5,6 +5,7 @@ import { formatCurrency, formatDate } from '../utils/formatters';
 import TableSkeleton from './TableSkeleton';
 import { useDeleteTools, useArchiveTools } from '../hooks/useTools';
 import EmptyState from './EmptyState';
+import ToolDetailsModal from './ToolDetailsModal';
 
 export default function DetailedToolsTable({ tools, isLoading }) {
   const [openDropdownId, setOpenDropdownId] = useState(null);
@@ -12,6 +13,7 @@ export default function DetailedToolsTable({ tools, isLoading }) {
   const archiveMutation = useArchiveTools();
 
   const [selectedIds, setSelectedIds] = useState([]);
+  const [viewingTool, setViewingTool] = useState(null);
 
   const toggleDropdown = (id) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
@@ -178,7 +180,12 @@ export default function DetailedToolsTable({ tools, isLoading }) {
                     </button>
                     {openDropdownId === tool.id && (
                       <div className="absolute right-8 top-10 w-36 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 flex flex-col">
-                        <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Eye className="w-4 h-4" /> View Details</button>
+                        <button 
+                          onClick={() => { setViewingTool(tool); setOpenDropdownId(null); }}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left w-full transition-colors"
+                        >
+                          <Eye className="w-4 h-4" /> View Details
+                        </button>
                         <button 
                           onClick={() => handleSingleArchive(tool.id, tool.name)}
                           className="flex items-center gap-2 px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 text-left w-full transition-colors"
@@ -241,6 +248,11 @@ export default function DetailedToolsTable({ tools, isLoading }) {
             </button>
           </div>
         )}
+        <ToolDetailsModal 
+        tool={viewingTool} 
+        isOpen={!!viewingTool} 
+        onClose={() => setViewingTool(null)} 
+      />
     </>
   );
 }

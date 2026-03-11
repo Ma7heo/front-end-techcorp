@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { Search, Bell, Settings, Moon, Zap, Menu, X, User, LogOut } from 'lucide-react';
 
 export default function Layout() {
@@ -7,6 +7,16 @@ export default function Layout() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams(); // NOUVEAU
+
+  const handleSearch = (e) => {
+    const val = e.target.value;
+    setSearchParams(prev => {
+      if (val) prev.set('search', val);
+      else prev.delete('search');
+      return prev;
+    }, { replace: true });
+  };
 
   const navLinkClass = ({ isActive }) => 
     isActive ? "text-indigo-600 font-medium" : "text-gray-500 hover:text-gray-900";
@@ -54,6 +64,8 @@ export default function Layout() {
             <input 
               type="text" 
               placeholder={getSearchPlaceholder()} 
+              value={searchParams.get('search') || ''}
+              onChange={handleSearch}
               className="pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64 transition-all"
             />
           </div>
@@ -101,6 +113,8 @@ export default function Layout() {
           <input 
             type="text" 
             placeholder={getSearchPlaceholder()} 
+            value={searchParams.get('search') || ''}
+            onChange={handleSearch}
             className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm mb-4"
           />
           <nav className="flex flex-col gap-3">

@@ -4,18 +4,20 @@ import { useAllTools, useFilterOptions } from '../hooks/useTools';
 import ErrorState from '../components/ErrorState';
 import DetailedToolsTable from '../components/DetailedToolsTable';
 import AddToolModal from '../components/AddToolModal';
+import { useSearchParams } from 'react-router-dom';
 
 export default function Tools() {
-  const [filters, setFilters] = useState({
-    search: '', 
-    status: '', 
-    department: '', 
-    category: '', 
-    minCost: '', 
-    maxCost: ''
-  });
+  const [searchParams] = useSearchParams();
   
-  const { data: tools, isLoading, isError, refetch } = useAllTools(filters);
+  const [filters, setFilters] = useState({
+    status: '', department: '', category: '', minCost: '', maxCost: ''
+  });
+  const combinedFilters = { 
+    ...filters, 
+    search: searchParams.get('search') || '' 
+  };
+  const { data: tools, isLoading, isError, refetch } = useAllTools(combinedFilters);
+
 
   const { data: options } = useFilterOptions();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,7 +27,8 @@ export default function Tools() {
   };
 
   const clearFilters = () => {
-    setFilters({ search: '', status: '', department: '', category: '', minCost: '', maxCost: '' });
+    setFilters({status: '', department: '', category: '', minCost: '', maxCost: '' });
+    setSearchParams({});
   };
 
   const activeFiltersCount = Object.values(filters).filter(val => val !== '').length;
@@ -52,18 +55,6 @@ export default function Tools() {
           </div>
           
           <div className="space-y-5">
-            {/* Search */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Search Name</label>
-              <div className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input 
-                  type="text" placeholder="Slack, Figma..." value={filters.search}
-                  onChange={(e) => handleFilterChange('search', e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-                />
-              </div>
-            </div>
 
             {/* Status */}
             <div>

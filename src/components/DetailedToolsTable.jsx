@@ -3,27 +3,17 @@ import { MoreVertical, Eye, Edit2, Trash2, ExternalLink, X, Archive } from 'luci
 import StatusBadge from './StatusBadge';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import TableSkeleton from './TableSkeleton';
-import { useDeleteTools } from '../hooks/useTools';
+import { useDeleteTools, useArchiveTools } from '../hooks/useTools';
 
 export default function DetailedToolsTable({ tools, isLoading }) {
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const deleteMutation = useDeleteTools();
+  const archiveMutation = useArchiveTools();
 
   const [selectedIds, setSelectedIds] = useState([]);
 
   const toggleDropdown = (id) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
-  };
-
-  const handleSingleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      deleteMutation.mutate([id], {
-        onSuccess: () => {
-          setOpenDropdownId(null); 
-          setSelectedIds(prev => prev.filter(sid => sid !== id));
-        }
-      });
-    }
   };
 
   const handleSelectAll = (e) => {
@@ -42,9 +32,39 @@ export default function DetailedToolsTable({ tools, isLoading }) {
     );
   };
 
-  const handleDelete = () => {
+  const handleSingleDelete = (id, name) => {
+    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
+      deleteMutation.mutate([id], {
+        onSuccess: () => {
+          setOpenDropdownId(null); 
+          setSelectedIds(prev => prev.filter(sid => sid !== id));
+        }
+      });
+    }
+  };
+
+  const handleBulkDelete = () => {
     if (window.confirm(`Are you sure you want to delete ${selectedIds.length} tool(s)?`)) {
       deleteMutation.mutate(selectedIds, {
+        onSuccess: () => setSelectedIds([])
+      });
+    }
+  };
+
+  const handleSingleArchive = (id, name) => {
+    if (window.confirm(`Archive ${name}? Its status will be set to unused.`)) {
+      archiveMutation.mutate([id], {
+        onSuccess: () => {
+          setOpenDropdownId(null);
+          setSelectedIds(prev => prev.filter(sid => sid !== id));
+        }
+      });
+    }
+  };
+
+  const handleBulkArchive = () => {
+    if (window.confirm(`Archive ${selectedIds.length} tool(s)?`)) {
+      archiveMutation.mutate(selectedIds, {
         onSuccess: () => setSelectedIds([])
       });
     }
@@ -149,11 +169,16 @@ export default function DetailedToolsTable({ tools, isLoading }) {
                     {openDropdownId === tool.id && (
                       <div className="absolute right-8 top-10 w-36 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 flex flex-col">
                         <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Eye className="w-4 h-4" /> View Details</button>
-                        <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Edit2 className="w-4 h-4" /> Edit Tool</button>
+                        <button 
+                          onClick={() => handleSingleArchive(tool.id, tool.name)}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 text-left w-full transition-colors"
+                        >
+                          <Archive className="w-4 h-4" /> Archive
+                        </button>
                         <div className="h-px bg-gray-100 my-1"></div>
                         <button 
                           onClick={() => handleSingleDelete(tool.id, tool.name)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left w-full"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left w-full transition-colors"
                         >
                           <Trash2 className="w-4 h-4" /> Delete
                         </button>
@@ -181,11 +206,13 @@ export default function DetailedToolsTable({ tools, isLoading }) {
             <div className="w-px h-5 bg-slate-700"></div>
 
             <div className="flex items-center gap-4 text-sm font-medium">
-              <button className="hover:text-indigo-300 transition-colors flex items-center gap-2">
+              <button
+                onClick={handleBulkArchive}
+                className="hover:text-indigo-300 transition-colors flex items-center gap-2">
                 <Archive className="w-4 h-4" /> Archive
               </button>
               <button 
-                onClick={handleDelete}
+                onClick={handleBulkDelete}
                 disabled={deleteMutation.isPending}
                 className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-2 disabled:opacity-50"
               >

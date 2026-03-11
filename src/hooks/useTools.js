@@ -91,3 +91,20 @@ export const useDeleteTools = () => {
     }
   });
 };
+
+export const useArchiveTools = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (toolIds) => {
+      const archivePromises = toolIds.map(id => 
+        axios.patch(`${API_BASE_URL}/tools/${id}`, { status: 'unused' })
+      );
+      return Promise.all(archivePromises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-tools'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+    }
+  });
+};

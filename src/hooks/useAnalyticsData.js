@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { API_BASE_URL } from '../utils/constants';
 
-export const useAnalyticsData = () => {
+export const useAnalyticsData = (filters = { department: 'All', timeRange: 'All' }) => {
   return useQuery({
-    queryKey: ['analytics-page-data'],
+    queryKey: ['analytics-page-data', filters],
     queryFn: async () => {
       const [analyticsRes, toolsRes, departmentsRes] = await Promise.all([
         axios.get(`${API_BASE_URL}/analytics`),
@@ -13,8 +13,23 @@ export const useAnalyticsData = () => {
       ]);
 
       const analytics = analyticsRes.data;
-      const tools = toolsRes.data;
+      const rawTools = toolsRes.data;
       const departments = departmentsRes.data;
+
+      let tools = [...rawTools];
+
+      if (filters.department !== 'All') {
+        tools = tools.filter(t => t.owner_department === filters.department);
+      }
+
+      if (filters.timeRange !== 'All') {
+        const limitDate = new Date();
+        if (filters.timeRange === '30d') limitDate.setDate(limitDate.getDate() - 30);
+        if (filters.timeRange === '90d') limitDate.setDate(limitDate.getDate() - 90);
+        if (filters.timeRange === '1y') limitDate.setFullYear(limitDate.getFullYear() - 1);
+        
+        tools = tools.filter(t => new Date(t.updated_at) >= limitDate);
+      }
 
       const currentTotal = analytics.budget_overview.current_month_total;
       const prevTotal = analytics.budget_overview.previous_month_total;
@@ -28,6 +43,8 @@ export const useAnalyticsData = () => {
         { name: 'Mar', spend: currentTotal },
       ];
 
+      const COLORS = ['#4f46e5', '#10b981', '#f43f5e', '#f97316', '#8b5cf6', '#06b6d4'];
+      
       const costByDeptMap = tools
         .filter(t => t.status !== 'unused')
         .reduce((acc, tool) => {
@@ -38,26 +55,25 @@ export const useAnalyticsData = () => {
 
       const costByDepartment = Object.entries(costByDeptMap)
         .map(([name, value]) => ({ name, value }))
-        .sort((a, b) => b.value - a.value);
+        .sort((a, b) => b.value - a.value)
+        .map((item, index) => ({ ...item, fill: COLORS[index % COLORS.length] }));
 
       const topExpensiveTools = [...tools]
         .map(tool => ({ ...tool, monthly_cost: Number(tool.monthly_cost) || 0 }))
         .filter(tool => tool.monthly_cost > 0)
         .sort((a, b) => b.monthly_cost - a.monthly_cost)
         .slice(0, 5)
-        .map(tool => ({
+        .map((tool, index) => ({
           name: tool.name,
-          cost: tool.monthly_cost
+          cost: tool.monthly_cost,
+          fill: index === 0 ? '#f43f5e' : '#4f46e5'
         }));
 
       const totalUsers = analytics.cost_analytics.total_users || 1;
 
       const safeActiveTools = tools
         .filter(t => t.status !== 'unused')
-        .map(t => ({
-          ...t,
-          active_users_count: Number(t.active_users_count) || 0
-        }));
+        .map(t => ({ ...t, active_users_count: Number(t.active_users_count) || 0 }));
       
       const sortedByUsage = [...safeActiveTools].sort((a, b) => b.active_users_count - a.active_users_count);
 
@@ -80,7 +96,7 @@ export const useAnalyticsData = () => {
       }, {});
       
       const departmentActivity = Object.entries(deptActivityMap)
-        .map(([name, users]) => ({ name, users, fill: '#8b5cf6' })) // Couleur violette (violet-500)
+        .map(([name, users]) => ({ name, users, fill: '#8b5cf6' }))
         .sort((a, b) => b.users - a.users);
 
       const growthMap = tools.reduce((acc, tool) => {
@@ -115,20 +131,9 @@ export const useAnalyticsData = () => {
 
       return {
         analytics,
-        tools,
         departments,
-        charts: {
-          spendEvolution,
-          costByDepartment,
-          topExpensiveTools
-        },
-        usage: {
-          adoptionRates,
-          mostUsedTools,
-          leastUsedTools,
-          departmentActivity,
-          growthTrends
-        }
+        charts: { spendEvolution, costByDepartment, topExpensiveTools },
+        usage: { adoptionRates, mostUsedTools, leastUsedTools, departmentActivity, growthTrends }
       };
     }
   });

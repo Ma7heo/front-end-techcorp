@@ -129,11 +129,28 @@ export const useAnalyticsData = (filters = { department: 'All', timeRange: 'All'
         ];
       }
 
+      const unusedTools = tools.filter(t => t.status === 'unused');
+      const wastedSpend = unusedTools.reduce((acc, t) => acc + (Number(t.monthly_cost) || 0), 0);
+      const potentialSavingsPercent = currentTotal > 0 ? (wastedSpend / currentTotal) * 100 : 0;
+
+      const topWastedTools = [...unusedTools]
+        .sort((a, b) => (b.monthly_cost || 0) - (a.monthly_cost || 0))
+        .slice(0, 2)
+        .map(t => t.name);
+
+      const insights = {
+        unusedCount: unusedTools.length,
+        wastedSpend,
+        potentialSavingsPercent,
+        topWastedTools
+      };
+
       return {
         analytics,
         departments,
         charts: { spendEvolution, costByDepartment, topExpensiveTools },
-        usage: { adoptionRates, mostUsedTools, leastUsedTools, departmentActivity, growthTrends }
+        usage: { adoptionRates, mostUsedTools, leastUsedTools, departmentActivity, growthTrends },
+        insights
       };
     }
   });

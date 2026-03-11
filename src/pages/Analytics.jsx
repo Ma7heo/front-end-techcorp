@@ -12,6 +12,7 @@ import UserAdoptionTable from '../components/UserAdoptionTable';
 import DepartmentActivityChart from '../components/DepartmentActivityChart';
 import GrowthTrendsChart from '../components/GrowthTrendsChart';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
+import OptimizationAlerts from '../components/OptimizationAlerts';
 
 export default function Analytics() {
   const [filters, setFilters] = useState({ department: 'All', timeRange: 'All' });
@@ -115,6 +116,11 @@ export default function Analytics() {
               <DepartmentActivityChart data={data.usage?.departmentActivity || []} />
               <GrowthTrendsChart data={data.usage?.growthTrends || []} />
             </div>
+          </section>
+
+          <section className="space-y-6 pt-6 border-t border-gray-200">
+            <h2 className="text-lg font-bold text-slate-900">Insights & Optimization</h2>
+            <OptimizationAlerts insights={data.insights} />
           </section>
         </>
       )}

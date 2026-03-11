@@ -4,6 +4,7 @@ import StatusBadge from './StatusBadge';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import TableSkeleton from './TableSkeleton';
 import { useDeleteTools, useArchiveTools } from '../hooks/useTools';
+import EmptyState from './EmptyState';
 
 export default function DetailedToolsTable({ tools, isLoading }) {
   const [openDropdownId, setOpenDropdownId] = useState(null);
@@ -71,7 +72,16 @@ export default function DetailedToolsTable({ tools, isLoading }) {
   };
 
   if (isLoading) return <TableSkeleton />;
-  if (!tools || tools.length === 0) return <div className="p-8 text-center text-gray-500 bg-white rounded-xl border border-gray-200">No tools found matching your criteria.</div>;
+  if (!tools || tools.length === 0) {
+    return (
+      <EmptyState 
+        title="No tools found" 
+        description="We couldn't find any tools matching your current filters. Try adjusting your search criteria."
+        actionText="Clear all filters"
+        onAction={() => window.dispatchEvent(new CustomEvent('clear-filters'))}
+      />
+    );
+  }
 
   const isAllSelected = tools.length > 0 && selectedIds.length === tools.length;
 

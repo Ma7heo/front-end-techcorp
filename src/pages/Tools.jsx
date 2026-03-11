@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Filter, Plus, Search, XCircle } from 'lucide-react';
 import { useAllTools, useFilterOptions } from '../hooks/useTools';
 import ErrorState from '../components/ErrorState';
@@ -7,7 +7,7 @@ import AddToolModal from '../components/AddToolModal';
 import { useSearchParams } from 'react-router-dom';
 
 export default function Tools() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   
   const [filters, setFilters] = useState({
     status: '', department: '', category: '', minCost: '', maxCost: ''
@@ -32,6 +32,15 @@ export default function Tools() {
   };
 
   const activeFiltersCount = Object.values(filters).filter(val => val !== '').length;
+  
+  useEffect(() => {
+    const handleClearEvent = () => {
+      clearFilters();
+    };
+    
+    window.addEventListener('clear-filters', handleClearEvent);
+    return () => window.removeEventListener('clear-filters', handleClearEvent);
+  }, [setSearchParams]);
 
   return (
     <div className="flex flex-col md:flex-row gap-6">

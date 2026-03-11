@@ -1,4 +1,4 @@
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, Users } from 'lucide-react';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import KpiCard from '../components/KpiCard';
 import KpiSkeleton from '../components/KpiSkeleton';
@@ -7,6 +7,8 @@ import SpendEvolutionChart from '../components/SpendEvolutionChart';
 import DepartmentCostChart from '../components/DepartmentCostChart';
 import TopToolsChart from '../components/TopToolsChart';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
+import ToolUsageRanking from '../components/ToolUsageRanking';
+import UserAdoptionTable from '../components/UserAdoptionTable';
 
 export default function Analytics() {
   const { data, isLoading, isError, refetch } = useAnalyticsData();
@@ -40,28 +42,56 @@ export default function Analytics() {
       )}
 
       {!isLoading && data && (
-        <section className="space-y-6">
-          <h2 className="text-lg font-bold text-slate-900">Cost Analytics</h2>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
+        <>
+        
+          <section className="space-y-6">
+            <h2 className="text-lg font-bold text-slate-900">Cost Analytics</h2>
             
-            <KpiCard 
-              title="Budget Progress"
-              value={formatCurrency(data.analytics.budget_overview.current_month_total)}
-              subValue={`/${formatCompactCurrency(data.analytics.budget_overview.monthly_limit)}`}
-              trend={formatPercentage(data.analytics.budget_overview.trend_percentage)}
-              icon={TrendingUp}
-              iconClass="bg-gradient-to-br from-emerald-400 to-emerald-600"
-              pillClass="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white shadow-sm"
-              progress={parseFloat(data.analytics.budget_overview.budget_utilization)}
-            />
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
+              <KpiCard 
+                title="Budget Progress"
+                value={formatCurrency(data.analytics.budget_overview.current_month_total)}
+                subValue={`/${formatCompactCurrency(data.analytics.budget_overview.monthly_limit)}`}
+                trend={formatPercentage(data.analytics.budget_overview.trend_percentage)}
+                icon={TrendingUp}
+                iconClass="bg-gradient-to-br from-emerald-400 to-emerald-600"
+                pillClass="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white shadow-sm"
+                progress={parseFloat(data.analytics.budget_overview.budget_utilization)}
+              />
 
-            <SpendEvolutionChart data={data.charts.spendEvolution} />
-            <DepartmentCostChart data={data.charts.costByDepartment} />
-            <TopToolsChart data={data.charts.topExpensiveTools} />
+              <SpendEvolutionChart data={data.charts.spendEvolution} />
+              <DepartmentCostChart data={data.charts.costByDepartment} />
+              <TopToolsChart data={data.charts.topExpensiveTools} />
+            </div>
+          </section>
+
+          <section className="space-y-6 pt-6 border-t border-gray-200">
+            <h2 className="text-lg font-bold text-slate-900">Usage Analytics</h2>
             
-          </div>
-        </section>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+              
+              <UserAdoptionTable 
+                tools={data.usage.adoptionRates} 
+                totalUsers={data.analytics.cost_analytics.total_users} 
+              />
+
+              <ToolUsageRanking 
+                title="Most Used Tools" 
+                tools={data.usage.mostUsedTools} 
+                colorClass="bg-emerald-500" 
+              />
+              
+              <ToolUsageRanking 
+                title="Least Used Tools" 
+                tools={data.usage.leastUsedTools} 
+                colorClass="bg-amber-500"
+                isLeast={true}
+              />
+              
+            </div>
+          </section>
+
+        </>
       )}
     </div>
   );

@@ -50,6 +50,28 @@ export const useAnalyticsData = () => {
           cost: tool.monthly_cost
         }));
 
+      const totalUsers = analytics.cost_analytics.total_users || 1;
+
+      const safeActiveTools = tools
+        .filter(t => t.status !== 'unused')
+        .map(t => ({
+          ...t,
+          active_users_count: Number(t.active_users_count) || 0
+        }));
+      
+      const sortedByUsage = [...safeActiveTools].sort((a, b) => b.active_users_count - a.active_users_count);
+
+      const formatUsageTool = (t) => ({
+        id: t.id,
+        name: t.name,
+        users: t.active_users_count,
+        adoptionRate: Math.round((t.active_users_count / totalUsers) * 100),
+        icon: t.icon_url
+      });
+
+      const adoptionRates = sortedByUsage.map(formatUsageTool);
+      const mostUsedTools = sortedByUsage.slice(0, 5).map(formatUsageTool);
+      const leastUsedTools = [...sortedByUsage].reverse().slice(0, 5).map(formatUsageTool);
       return {
         analytics,
         tools,
@@ -58,6 +80,11 @@ export const useAnalyticsData = () => {
           spendEvolution,
           costByDepartment,
           topExpensiveTools
+        },
+        usage: {
+          adoptionRates,
+          mostUsedTools,
+          leastUsedTools
         }
       };
     }

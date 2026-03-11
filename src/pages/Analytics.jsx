@@ -3,6 +3,7 @@ import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import KpiCard from '../components/KpiCard';
 import KpiSkeleton from '../components/KpiSkeleton';
 import ErrorState from '../components/ErrorState';
+import SpendEvolutionChart from '../components/SpendEvolutionChart';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
 
 export default function Analytics() {
@@ -54,6 +55,8 @@ export default function Analytics() {
               progress={parseFloat(data.analytics.budget_overview.budget_utilization)}
             />
           </div>
+
+          <SpendEvolutionChart data={data.charts.spendEvolution} />
         </section>
       )}
     </div>

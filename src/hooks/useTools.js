@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { API_BASE_URL } from '../utils/constants';
 
@@ -48,6 +48,46 @@ export const useFilterOptions = () => {
       const categories = [...new Set(toolsRes.data.map(t => t.category).filter(Boolean))];
 
       return { departments, categories };
+    }
+  });
+};
+
+export const useAddTool = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (newTool) => {
+      const completeTool = {
+        ...newTool,
+        active_users_count: 0,
+        icon_url: "",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      
+      const response = await axios.post(`${API_BASE_URL}/tools`, completeTool);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-tools'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+    }
+  });
+};
+
+export const useDeleteTools = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (toolIds) => {
+      const deletePromises = toolIds.map(id => 
+        axios.delete(`${API_BASE_URL}/tools/${id}`)
+      );
+      return Promise.all(deletePromises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-tools'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     }
   });
 };

@@ -3,14 +3,27 @@ import { MoreVertical, Eye, Edit2, Trash2, ExternalLink, X, Archive } from 'luci
 import StatusBadge from './StatusBadge';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import TableSkeleton from './TableSkeleton';
+import { useDeleteTools } from '../hooks/useTools';
 
 export default function DetailedToolsTable({ tools, isLoading }) {
   const [openDropdownId, setOpenDropdownId] = useState(null);
+  const deleteMutation = useDeleteTools();
 
   const [selectedIds, setSelectedIds] = useState([]);
 
   const toggleDropdown = (id) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
+  };
+
+  const handleSingleDelete = (id, name) => {
+    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
+      deleteMutation.mutate([id], {
+        onSuccess: () => {
+          setOpenDropdownId(null); 
+          setSelectedIds(prev => prev.filter(sid => sid !== id));
+        }
+      });
+    }
   };
 
   const handleSelectAll = (e) => {
@@ -27,6 +40,14 @@ export default function DetailedToolsTable({ tools, isLoading }) {
         ? prev.filter(selectedId => selectedId !== id)
         : [...prev, id] 
     );
+  };
+
+  const handleDelete = () => {
+    if (window.confirm(`Are you sure you want to delete ${selectedIds.length} tool(s)?`)) {
+      deleteMutation.mutate(selectedIds, {
+        onSuccess: () => setSelectedIds([])
+      });
+    }
   };
 
   if (isLoading) return <TableSkeleton />;
@@ -130,7 +151,12 @@ export default function DetailedToolsTable({ tools, isLoading }) {
                         <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Eye className="w-4 h-4" /> View Details</button>
                         <button className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 text-left"><Edit2 className="w-4 h-4" /> Edit Tool</button>
                         <div className="h-px bg-gray-100 my-1"></div>
-                        <button className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left"><Trash2 className="w-4 h-4" /> Disable</button>
+                        <button 
+                          onClick={() => handleSingleDelete(tool.id, tool.name)}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left w-full"
+                        >
+                          <Trash2 className="w-4 h-4" /> Delete
+                        </button>
                       </div>
                     )}
                   </td>
@@ -158,8 +184,12 @@ export default function DetailedToolsTable({ tools, isLoading }) {
               <button className="hover:text-indigo-300 transition-colors flex items-center gap-2">
                 <Archive className="w-4 h-4" /> Archive
               </button>
-              <button className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-2">
-                <Trash2 className="w-4 h-4" /> Delete
+              <button 
+                onClick={handleDelete}
+                disabled={deleteMutation.isPending}
+                className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                {deleteMutation.isPending ? 'Deleting...' : <><Trash2 className="w-4 h-4" /> Delete</>}
               </button>
             </div>
 

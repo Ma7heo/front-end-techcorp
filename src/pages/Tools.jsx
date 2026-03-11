@@ -3,6 +3,7 @@ import { Filter, Plus, Search, XCircle } from 'lucide-react';
 import { useAllTools, useFilterOptions } from '../hooks/useTools';
 import ErrorState from '../components/ErrorState';
 import DetailedToolsTable from '../components/DetailedToolsTable';
+import AddToolModal from '../components/AddToolModal';
 
 export default function Tools() {
   const [filters, setFilters] = useState({
@@ -17,6 +18,7 @@ export default function Tools() {
   const { data: tools, isLoading, isError, refetch } = useAllTools(filters);
 
   const { data: options } = useFilterOptions();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -133,7 +135,10 @@ export default function Tools() {
             <h1 className="text-2xl font-bold text-slate-900 mb-1">Tools Catalog</h1>
             <p className="text-sm text-gray-500">Manage and monitor all your organization's tools.</p>
           </div>
-          <button className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
+          <button 
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm"
+          >
             <Plus className="w-4 h-4" />
             Add New Tool
           </button>
@@ -142,6 +147,7 @@ export default function Tools() {
         {isError && <ErrorState message="Impossible de charger le catalogue." onRetry={refetch} />}
         {!isError && <DetailedToolsTable tools={tools} isLoading={isLoading} />}
       </div>
+      <AddToolModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

@@ -28,12 +28,36 @@ export const useAnalyticsData = () => {
         { name: 'Mar', spend: currentTotal },
       ];
 
+      const costByDeptMap = tools
+        .filter(t => t.status !== 'unused')
+        .reduce((acc, tool) => {
+          const dept = tool.owner_department || 'Unknown';
+          acc[dept] = (acc[dept] || 0) + tool.monthly_cost;
+          return acc;
+        }, {});
+
+      const costByDepartment = Object.entries(costByDeptMap)
+        .map(([name, value]) => ({ name, value }))
+        .sort((a, b) => b.value - a.value);
+
+      const topExpensiveTools = [...tools]
+        .map(tool => ({ ...tool, monthly_cost: Number(tool.monthly_cost) || 0 }))
+        .filter(tool => tool.monthly_cost > 0)
+        .sort((a, b) => b.monthly_cost - a.monthly_cost)
+        .slice(0, 5)
+        .map(tool => ({
+          name: tool.name,
+          cost: tool.monthly_cost
+        }));
+
       return {
         analytics,
         tools,
         departments,
         charts: {
-          spendEvolution
+          spendEvolution,
+          costByDepartment,
+          topExpensiveTools
         }
       };
     }

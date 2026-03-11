@@ -2,10 +2,9 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 export default function SpendEvolutionChart({ data }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm mt-6">
-      <h3 className="text-lg font-bold text-slate-900 mb-6">Monthly Spend Evolution</h3>
-      
-      <div className="h-[300px] w-full">
+  
+    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm h-full flex flex-col">      <h3 className="text-lg font-bold text-slate-900 mb-6">Monthly Spend Evolution</h3>
+      <div className="h-[160px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>

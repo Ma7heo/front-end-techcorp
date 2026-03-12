@@ -12,13 +12,13 @@ export default function Tools() {
   const [filters, setFilters] = useState({
     status: '', department: '', category: '', minCost: '', maxCost: ''
   });
+  
   const combinedFilters = { 
     ...filters, 
     search: searchParams.get('search') || '' 
   };
+  
   const { data: tools, isLoading, isError, refetch } = useAllTools(combinedFilters);
-
-
   const { data: options } = useFilterOptions();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -31,7 +31,7 @@ export default function Tools() {
     setSearchParams({});
   };
 
-  const activeFiltersCount = Object.values(filters).filter(val => val !== '').length;
+  const activeFiltersCount = Object.values(filters).filter(val => val !== '').length + (combinedFilters.search ? 1 : 0);
   
   useEffect(() => {
     const handleClearEvent = () => {
@@ -43,110 +43,116 @@ export default function Tools() {
   }, [setSearchParams]);
 
   return (
-    <div className="flex flex-col md:flex-row gap-6">
+    <div className="space-y-6">
       
-      {/* SIDEBAR (Filtres) */}
-      <aside className="w-full md:w-64 shrink-0">
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm sticky top-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2">
-              <Filter className="w-5 h-5 text-gray-500" />
-              <h2 className="font-bold text-slate-900">Filters</h2>
+      {/* HEADER & FILTRES */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">Tools Catalog</h1>
+          <p className="text-sm text-gray-500">Manage and monitor all your organization's tools.</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          
+          <div className="flex flex-wrap items-center gap-2 bg-white py-2 px-3 rounded-xl border border-gray-200 shadow-sm">
+            
+            <div className="flex items-center gap-2 pr-2 border-r border-gray-100 hidden sm:flex">
+              <Filter className="w-4 h-4 text-gray-400" />
+              <span className="text-sm font-medium text-slate-700">Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-full">{activeFiltersCount}</span>
+                <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-1.5 py-0.5 rounded-full">{activeFiltersCount}</span>
               )}
             </div>
-            {activeFiltersCount > 0 && (
-              <button onClick={clearFilters} className="text-sm text-gray-400 hover:text-red-500 transition-colors">
-                <XCircle className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          
-          <div className="space-y-5">
 
             {/* Status */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Status</label>
-              <select value={filters.status} onChange={(e) => handleFilterChange('status', e.target.value)} className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="expiring">Expiring</option>
-                <option value="unused">Unused</option>
-              </select>
-            </div>
+            <select 
+              value={filters.status} 
+              onChange={(e) => handleFilterChange('status', e.target.value)} 
+              className="text-sm border-none bg-transparent text-slate-700 focus:ring-0 cursor-pointer font-medium"
+            >
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="expiring">Expiring</option>
+              <option value="unused">Unused</option>
+            </select>
 
-            {/* Filtre : Department */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Department</label>
-              <select 
-                value={filters.department} 
-                onChange={(e) => handleFilterChange('department', e.target.value)} 
-                className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-              >
-                <option value="">All Departments</option>
-                {options?.departments.map(dept => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
-              </select>
-            </div>
+            <div className="w-px h-4 bg-gray-200 hidden sm:block"></div>
 
-            {/* Filtre : Category */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Category</label>
-              <select 
-                value={filters.category} 
-                onChange={(e) => handleFilterChange('category', e.target.value)} 
-                className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-              >
-                <option value="">All Categories</option>
-                {options?.categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-            </div>
+            {/* Department */}
+            <select 
+              value={filters.department} 
+              onChange={(e) => handleFilterChange('department', e.target.value)} 
+              className="text-sm border-none bg-transparent text-slate-700 focus:ring-0 cursor-pointer font-medium"
+            >
+              <option value="">All Departments</option>
+              {options?.departments.map(dept => (
+                <option key={dept} value={dept}>{dept}</option>
+              ))}
+            </select>
+
+            <div className="w-px h-4 bg-gray-200 hidden sm:block"></div>
+
+            {/* Category */}
+            <select 
+              value={filters.category} 
+              onChange={(e) => handleFilterChange('category', e.target.value)} 
+              className="text-sm border-none bg-transparent text-slate-700 focus:ring-0 cursor-pointer font-medium max-w-[140px] truncate"
+            >
+              <option value="">All Categories</option>
+              {options?.categories.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+
+            <div className="w-px h-4 bg-gray-200 hidden sm:block"></div>
 
             {/* Cost Range */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Monthly Cost (€)</label>
-              <div className="flex items-center gap-2">
-                <input 
-                  type="number" placeholder="Min" value={filters.minCost}
-                  onChange={(e) => handleFilterChange('minCost', e.target.value)}
-                  className="w-1/2 p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                <span className="text-gray-400">-</span>
-                <input 
-                  type="number" placeholder="Max" value={filters.maxCost}
-                  onChange={(e) => handleFilterChange('maxCost', e.target.value)}
-                  className="w-1/2 p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
+            <div className="flex items-center gap-1 px-1">
+              <span className="text-xs font-medium text-gray-400">€</span>
+              <input 
+                type="number" placeholder="Min" value={filters.minCost}
+                onChange={(e) => handleFilterChange('minCost', e.target.value)}
+                className="w-14 text-sm bg-transparent border-none focus:ring-0 p-0 text-slate-700 placeholder-gray-400"
+              />
+              <span className="text-gray-400 text-xs">-</span>
+              <input 
+                type="number" placeholder="Max" value={filters.maxCost}
+                onChange={(e) => handleFilterChange('maxCost', e.target.value)}
+                className="w-14 text-sm bg-transparent border-none focus:ring-0 p-0 text-slate-700 placeholder-gray-400"
+              />
             </div>
 
+            {activeFiltersCount > 0 && (
+              <>
+                <div className="w-px h-4 bg-gray-200 hidden sm:block"></div>
+                <button onClick={clearFilters} className="p-1 text-gray-400 hover:text-rose-500 transition-colors" title="Clear all filters">
+                  <XCircle className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
-        </div>
-      </aside>
 
-      {/* ================= CONTENU PRINCIPAL ================= */}
-      <div className="flex-1 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 mb-1">Tools Catalog</h1>
-            <p className="text-sm text-gray-500">Manage and monitor all your organization's tools.</p>
-          </div>
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm"
+            className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors shadow-sm shrink-0"
           >
             <Plus className="w-4 h-4" />
             Add New Tool
           </button>
+          
         </div>
-        
-        {isError && <ErrorState message="Impossible de charger le catalogue." onRetry={refetch} />}
-        {!isError && <DetailedToolsTable tools={tools} isLoading={isLoading} />}
       </div>
+
+      {/* CONTENU PRINCIPAL */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden min-h-[500px]">
+        {isError ? (
+          <ErrorState message="Impossible de charger le catalogue." onRetry={refetch} />
+        ) : (
+          <DetailedToolsTable tools={tools} isLoading={isLoading} />
+        )}
+      </div>
+
       <AddToolModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );

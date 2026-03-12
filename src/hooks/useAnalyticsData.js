@@ -86,8 +86,8 @@ export const useAnalyticsData = (filters = { department: 'All', timeRange: 'All'
       });
 
       const adoptionRates = sortedByUsage.map(formatUsageTool);
-      const mostUsedTools = sortedByUsage.slice(0, 5).map(formatUsageTool);
-      const leastUsedTools = [...sortedByUsage].reverse().slice(0, 5).map(formatUsageTool);
+      const mostUsedTools = sortedByUsage.map(formatUsageTool);
+      const leastUsedTools = [...sortedByUsage].reverse().map(formatUsageTool);
 
       const deptActivityMap = safeActiveTools.reduce((acc, tool) => {
         const dept = tool.owner_department || 'Unknown';

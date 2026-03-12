@@ -12,7 +12,6 @@ import UserAdoptionTable from '../components/UserAdoptionTable';
 import DepartmentActivityChart from '../components/DepartmentActivityChart';
 import GrowthTrendsChart from '../components/GrowthTrendsChart';
 import { formatCurrency, formatCompactCurrency, formatPercentage } from '../utils/formatters';
-import OptimizationAlerts from '../components/OptimizationAlerts';
 
 export default function Analytics() {
   const [filters, setFilters] = useState({ department: 'All', timeRange: 'All' });

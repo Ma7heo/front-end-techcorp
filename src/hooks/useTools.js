@@ -6,8 +6,12 @@ export const useRecentTools = (page, sortConfig) => {
   return useQuery({
     queryKey: ['recent-tools', page, sortConfig],
     queryFn: async () => {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const dateString = thirtyDaysAgo.toISOString();
+
       const response = await axios.get(
-        `${API_BASE_URL}/tools?_page=${page}&_limit=10&_sort=${sortConfig.key}&_order=${sortConfig.order}`
+        `${API_BASE_URL}/tools?_page=${page}&_limit=10&_sort=${sortConfig.key}&_order=${sortConfig.order}&updated_at_gte=${dateString}`
       );
       return response.data;
     }
@@ -104,6 +108,25 @@ export const useArchiveTools = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['all-tools'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+    }
+  });
+};
+
+export const useEditTool = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, ...updatedData }) => {
+      const response = await axios.patch(`${API_BASE_URL}/tools/${id}`, {
+        ...updatedData,
+        updated_at: new Date().toISOString()
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-tools'] });
+      queryClient.invalidateQueries({ queryKey: ['recent-tools'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     }
   });

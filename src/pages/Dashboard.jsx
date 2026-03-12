@@ -10,8 +10,6 @@ import ErrorState from '../components/ErrorState';
 export default function Dashboard() {
   const { data, isLoading, isError, refetch } = useDashboardStats();
 
-  if (isLoading) return <div className="p-4 text-gray-500">Chargement des métriques...</div>;
-  if (isError) return <div className="p-4 text-red-500">Erreur lors du chargement des données.</div>;
   return (
     <div className="space-y-6">
       <div>

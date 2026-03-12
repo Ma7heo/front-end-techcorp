@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TrendingUp, Users, Filter } from 'lucide-react';
+import { TrendingUp, Users, Filter, AlertTriangle, TrendingDown, Lightbulb} from 'lucide-react';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import KpiCard from '../components/KpiCard';
 import KpiSkeleton from '../components/KpiSkeleton';
@@ -82,6 +82,44 @@ export default function Analytics() {
 
       {!isLoading && data && (
         <>
+
+        <section className="space-y-4 mb-8">
+            <h2 className="text-lg font-bold text-slate-900">Insights & Optimization</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              
+              <KpiCard 
+                title="Unused Tools Warning"
+                value={data.insights.unusedCount.toString()}
+                subValue={` tools to archive`}
+                trend={`${formatCurrency(data.insights.wastedSpend)}/mo wasted`}
+                icon={AlertTriangle}
+                iconClass="bg-gradient-to-br from-rose-400 to-rose-600"
+                pillClass="bg-gradient-to-r from-rose-400 to-rose-500 text-white shadow-sm"
+              />
+
+              <KpiCard 
+                title="Potential Savings ROI"
+                value={`${data.insights.potentialSavingsPercent.toFixed(1)}%`}
+                subValue={` of current budget`}
+                trend="By archiving unused tools"
+                icon={TrendingDown}
+                iconClass="bg-gradient-to-br from-emerald-400 to-emerald-600"
+                pillClass="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white shadow-sm"
+              />
+
+              <KpiCard 
+                title="Action Required"
+                value="Clean Up"
+                subValue=" unused items"
+                trend="Filter & offboard to recover budget"
+                icon={Lightbulb}
+                iconClass="bg-gradient-to-br from-blue-400 to-blue-600"
+                pillClass="bg-gradient-to-r from-blue-400 to-blue-500 text-white shadow-sm"
+              />
+
+            </div>
+          </section>
+
           <section className="space-y-6">
             <h2 className="text-lg font-bold text-slate-900">Cost Analytics</h2>
             
@@ -116,11 +154,6 @@ export default function Analytics() {
               <DepartmentActivityChart data={data.usage?.departmentActivity || []} />
               <GrowthTrendsChart data={data.usage?.growthTrends || []} />
             </div>
-          </section>
-
-          <section className="space-y-6 pt-6 border-t border-gray-200">
-            <h2 className="text-lg font-bold text-slate-900">Insights & Optimization</h2>
-            <OptimizationAlerts insights={data.insights} />
           </section>
         </>
       )}
